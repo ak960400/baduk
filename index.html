@@ -92,6 +92,13 @@ svg#b{touch-action:manipulation;cursor:pointer;user-select:none;-webkit-user-sel
 .sheet{width:min(400px,100vw);height:100%;overflow-y:auto;background:var(--bg);padding:max(12px,env(safe-area-inset-top)) 12px 24px;display:grid;gap:10px;align-content:start;transform:translateX(30px);transition:transform .2s}
 #drawer.show .sheet{transform:none}
 .shead{display:flex;justify-content:space-between;align-items:center}.shead b{font:700 20px "Gowun Batang",serif}
+/* ---- 전체 화면 ---- */
+.app{height:100vh;height:100dvh}
+#fsB{flex:none;width:46px;height:46px;min-height:46px;padding:0;border-radius:50%;background:var(--panel);color:var(--ink);font-size:20px;line-height:1;order:1}
+.app.side #fsB{order:0}
+html.fs #fsB,html.standalone #fsB{display:none}
+#fsTip{position:fixed;left:12px;right:12px;bottom:max(16px,env(safe-area-inset-bottom));z-index:60;background:#222;color:#fff;border-radius:12px;padding:12px 14px;font-size:15px;box-shadow:0 6px 20px #0008;display:none}
+#fsTip.show{display:block}
 </style>
 <script>/**
  * @license
@@ -317,7 +324,7 @@ svg#b{touch-action:manipulation;cursor:pointer;user-select:none;-webkit-user-sel
 <div class="app" id="app">
   <div class="boardbox"><svg id="bgb" viewBox="0 0 400 400" aria-hidden="true"></svg><svg id="b" viewBox="0 0 400 400" role="img" aria-label="19줄 바둑판"></svg></div>
   <div class="hud">
-    <div class="topline"><button id="menuB" aria-label="메뉴 열기">☰</button><div class="chip" id="chip"></div></div>
+    <div class="topline"><button id="menuB" aria-label="메뉴 열기">☰</button><button id="fsB" aria-label="전체 화면">⛶</button><div class="chip" id="chip"></div></div>
     <p id="msg" aria-live="polite"></p>
     <div class="mode" id="modeBar"><b id="modeTxt"></b><button id="mPrev">◀</button><button id="mNext">▶</button><button id="mBack">돌아가기</button></div>
     <div class="card" id="study"><div class="lvl" id="stLvl"></div><h2 id="stTitle"></h2><p id="stText"></p><p id="stRes"></p>
@@ -593,6 +600,7 @@ function confirmTap(i){if(settings.conf==='0'){pend=null;return true}
 function applyOri(){const o=settings.ori||'auto';
   try{if(window.AppBridge&&AppBridge.setOrientation){AppBridge.setOrientation(o);return}}catch(e){}
   try{if(o==='auto')screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock();else screen.orientation.lock(o).catch(()=>{})}catch(e){}}
+window.onFullscreenEnter=applyOri;
 $('sCoord').onchange=()=>{settings.coord=$('sCoord').value;view==='game'&&save();bgDone=false;draw()};
 $('sConf').onchange=()=>{settings.conf=$('sConf').value;pend=null;view==='game'&&save();draw()};
 $('sOri').onchange=()=>{settings.ori=$('sOri').value;view==='game'&&save();applyOri();if(!window.AppBridge&&settings.ori!=='auto')say('링크(웹) 버전에서는 휴대폰의 화면 회전 잠금을 함께 사용하세요.')};
@@ -697,6 +705,38 @@ turnMsg();draw();
   draw();maybeAI();
 })();
 }
+</script>
+<div id="fsTip" role="status"></div>
+<script>/* 전체 화면: 처음 한 번 탭하면 자동으로, 버튼(⛶)은 언제나. 아이폰은 '홈 화면에 추가' 안내 */
+(function(){
+  var d=document,h=d.documentElement,u=navigator.userAgent||'';
+  var ios=/iPhone|iPad|iPod/.test(u)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  var sa=matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  if(sa)h.classList.add('standalone');
+  var can=!!(h.requestFullscreen||h.webkitRequestFullscreen);
+  function isFs(){return !!(d.fullscreenElement||d.webkitFullscreenElement)}
+  function mark(){h.classList.toggle('fs',isFs());if(isFs()&&window.onFullscreenEnter){try{window.onFullscreenEnter()}catch(e){}}}
+  d.addEventListener('fullscreenchange',mark);d.addEventListener('webkitfullscreenchange',mark);
+  var tipT;
+  function tip(t){var e=d.getElementById('fsTip');if(!e)return;e.textContent=t;e.classList.add('show');clearTimeout(tipT);tipT=setTimeout(function(){e.classList.remove('show')},7000)}
+  var IOS_TIP='아이폰·아이패드는 아래쪽 공유 버튼 → "홈 화면에 추가"로 열면 주소창 없이 전체 화면이 돼요.';
+  function go(){
+    if(isFs())return;
+    if(!can){tip(ios?IOS_TIP:'이 브라우저는 전체 화면 버튼을 지원하지 않아요. 메뉴의 "홈 화면에 추가"로 열어 보세요.');return}
+    try{var p=h.requestFullscreen?h.requestFullscreen({navigationUI:'hide'}):h.webkitRequestFullscreen();if(p&&p.catch)p.catch(function(){})}catch(e){}
+  }
+  window.goFullscreen=go;
+  var first=!sa;
+  d.addEventListener('click',function(e){
+    var t=e.target;
+    if(t.closest&&t.closest('#fsB')){go();return}
+    if(!first)return;first=false;
+    if(!can){if(ios){var seen=false;try{seen=!!localStorage.getItem('fsTipSeen');localStorage.setItem('fsTipSeen','1')}catch(x){}if(!seen)tip(IOS_TIP)}return}
+    go();
+    /* 판을 처음 누른 탭은 전체 화면 전환에만 쓰고 수로 두지 않음 (화면 크기가 바뀌면서 다른 칸이 눌리는 것 방지) */
+    if(t.closest&&t.closest('svg')){e.stopPropagation();e.preventDefault()}
+  },true);
+})();
 </script>
 </body>
 </html>
