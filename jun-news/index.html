@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
+<title>준이 신문</title>
+<meta name="theme-color" content="#1d6349">
+<meta name="apple-mobile-web-app-title" content="준이 신문">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{--main:#1f4275;--bg:#fff;--ink:#1b1d22;--soft:#fff0c9;--line:#c9cdd4;--ok:#176b3a;--no:#a3341f}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:18px/1.85 "Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere;-webkit-text-size-adjust:100%}
+#app{min-height:100%;display:flex;flex-direction:column}
+.band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:700px;margin:auto;width:100%}
+h1,h2{font-family:"Black Han Sans","Malgun Gothic",sans-serif;font-weight:400;line-height:1.2;margin:0;text-wrap:balance}
+header{background:var(--main);color:#fff;padding-top:calc(env(safe-area-inset-top,0px) + 14px);padding-bottom:12px}
+.mast{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:16px;border-bottom:2px solid #fff;padding-bottom:8px}
+.mast b{font:400 24px "Black Han Sans","Malgun Gothic",sans-serif}
+header h1{font-size:clamp(31px,7vw,48px);margin-top:18px}
+header svg.pic{display:block;width:100%;max-height:220px;margin-top:10px}
+main{padding-top:24px;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 48px);flex:1}
+h2{font-size:28px;margin-bottom:14px}
+p{margin:0 0 18px}
+.box{background:var(--soft);border-radius:14px;padding:16px 20px;margin:0 0 20px}
+.box p{margin-bottom:8px}.box p:last-child{margin:0}
+button,input{font:inherit;color:inherit}
+button{min-height:52px;border:2px solid var(--line);border-radius:12px;background:#fff;padding:8px 18px;cursor:pointer;text-align:left}
+.go{background:var(--main);border-color:var(--main);color:#fff;text-align:center;width:100%;font-size:20px}
+.mini{min-height:44px;font-size:16px;padding:4px 14px}
+header .mini{background:transparent;color:#fff;border-color:#ffffff90}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+button:disabled{cursor:default}
+.opts{display:grid;gap:10px;margin-bottom:16px}
+.right{border-color:var(--ok);background:#e9f6ee;color:var(--ok);font-weight:700}
+.wrong{border-color:var(--no);color:var(--no);text-decoration:line-through}
+input{display:block;width:100%;background:#fff;border:2px solid var(--line);border-radius:12px;padding:12px 14px;margin:6px 0 18px}
+#pin{font-size:32px;text-align:center;letter-spacing:.4em;max-width:240px}
+.clock{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top,0px) + 8px) 0 8px;margin-bottom:18px;font-size:16px;display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
+.clock b{font-size:20px}
+.words{margin:0 0 28px}.words div{display:grid;grid-template-columns:5.4em minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.words dt{font-weight:700;line-height:1.6}.words dd{margin:0;font-size:17px;line-height:1.6}.words span{display:block;font-size:16px;color:#555b66}
+.step{font-size:16px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.coins{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.coin{width:30px;height:30px;flex:none}
+.pop{animation:pop .5s ease-out}
+@keyframes pop{0%{transform:scale(.2)}70%{transform:scale(1.35)}100%{transform:scale(1)}}
+.big{font:400 60px/1.1 "Black Han Sans",sans-serif;font-variant-numeric:tabular-nums}
+.sum{display:flex;gap:16px;align-items:center;margin-bottom:20px}.sum .coin{width:64px;height:64px}
+.note{font-size:16px;color:#555b66}
+@media(prefers-reduced-motion:reduce){.pop{animation:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="config.js"></script>
+<script src="articles.js"></script>
+<script src="pics.js"></script>
+<script>{
+const C=window.CONFIG,A=window.ARTICLES,app=document.getElementById('app'),$=s=>document.querySelector(s);
+document.title=C.title;document.documentElement.style.setProperty('--main',C.color);
+const READ=300,AGAIN=30,KEY='news-'+C.kid;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(KEY+k))??d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(KEY+k,JSON.stringify(v))}catch(e){}};
+const day=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const monday=()=>{const d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7);return day(d)};
+let done=load('-done',[]),cur=load('-cur',null),per=load('-per',C.perDay),tick;
+const coin=(c='')=>`<svg class="coin ${c}" viewBox="0 0 32 32" aria-hidden="true">${C.coin==='딸기'?'<path d="M16 30C6 24 2 16 5 10c3-4 8-3 11-1 3-2 8-3 11 1 3 6-1 14-11 20Z" fill="#e2394b"/><path d="M16 9 7 6l5-1 1-4 3 3 3-3 1 4 5 1Z" fill="#3f9142"/><g fill="#ffe39a"><circle cx="11" cy="15" r="1.2"/><circle cx="17" cy="14" r="1.2"/><circle cx="22" cy="16" r="1.2"/><circle cx="14" cy="20" r="1.2"/><circle cx="19" cy="21" r="1.2"/></g>':'<circle cx="16" cy="16" r="14" fill="#c98a12"/><circle cx="16" cy="15" r="13" fill="#f6c445"/><circle cx="16" cy="15" r="9.5" fill="none" stroke="#c98a12" stroke-width="1.6"/><path d="m16 8.5 1.9 4 4.4.5-3.2 3 .9 4.4-4-2.2-4 2.2.9-4.4-3.2-3 4.4-.5Z" fill="#c98a12"/>'}</svg>`;
+
+// 기록 보내기: 실패하면 쌓아 두었다가 다음에 다시 보냄
+async function flush(){let q=load('-queue',[]);if(!C.log)return;
+ while(q.length){try{const r=await fetch(C.log,{method:'POST',body:JSON.stringify(q[0])});const j=await r.json();if(!j.ok)return}catch(e){return}
+  q=load('-queue',[]).slice(1);save('-queue',q)}}
+async function settings(){if(!C.log)return;try{const j=await(await fetch(C.log+'?kid='+C.kid)).json();const n=+j.perDay;if(n>=1&&n<=5&&n!==per){per=n;save('-per',per);if(!cur&&load('-in',false))home()}}catch(e){}}
+
+function next(){const did=new Set(done.map(d=>d.id)),free=s=>A.find(a=>a.set===s&&!did.has(a.id));
+ const r=done.slice(-5),sum=r.reduce((n,d)=>n+d.score,0),r3=done.slice(-3),s3=r3.reduce((n,d)=>n+d.score,0);
+ if(r.length===5&&sum>=13&&free('c'))return free('c');
+ if(r3.length===3&&s3<=3&&free('a'))return free('a');
+ return free('b')||free('c')||free('a')}
+
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+const hush=()=>{try{speechSynthesis.cancel()}catch(e){}};
+function full(){const d=document.documentElement;try{document.fullscreenElement?document.exitFullscreen():d.requestFullscreen?.({navigationUI:'hide'})?.catch(()=>{})}catch(e){}}
+function paint(head,body){clearInterval(tick);app.innerHTML=`<header class="band"><div class="in"><div class="mast"><b>${esc(C.title)}</b>${document.documentElement.requestFullscreen?'<button class="mini" id="full">전체 화면</button>':''}</div>${head}</div></header><main class="band"><div class="in">${body}</div></main>`;
+ scrollTo(0,0);if($('#full'))$('#full').onclick=full}
+
+function gate(){paint('','<h2>비밀번호를 눌러 주세요</h2><form id="f"><label class="note" for="pin">숫자 네 자리</label><input id="pin" inputmode="numeric" autocomplete="off" maxlength="4"><p id="m" role="status"></p><button class="go">들어가기</button></form>');
+ $('#f').onsubmit=e=>{e.preventDefault();if($('#pin').value===C.pin){save('-in',true);start()}else{$('#m').textContent='번호가 달라요. 다시 눌러 주세요.';$('#pin').value='';$('#pin').focus()}}}
+
+function home(){hush();const t=day(),n=done.filter(d=>d.day===t).length,w=done.filter(d=>d.day>=monday()).reduce((s,d)=>s+d.score,0),all=done.reduce((s,d)=>s+d.score,0),a=next();
+ const sum=`<div class="sum">${coin()}<div><div class="big">${w}</div>이번 주에 모은 ${C.coin} · 모두 ${all}개</div></div>`;
+ if(!a)paint('<h1>새 신문을 기다리고 있어요</h1>',sum+'<p>준비된 신문을 다 읽었어요. 아빠에게 “새 신문 넣어 주세요”라고 말해 주세요.</p>');
+ else if(n>=per)paint('<h1>오늘 신문 끝! 잘했어요</h1>',sum+`<p>오늘은 ${n}개를 읽었어요. 내일 새 신문이 나와요.</p>`);
+ else{paint(`<h1>${esc(a.t)}</h1>${pic(a.pic)}`,sum+`<p>오늘 신문 ${per}개 중 ${n+1}번째예요. 글은 5분 동안 보이고, 그다음에 사라져요.</p><button class="go" id="s">읽기 시작</button>`);
+  $('#s').onclick=()=>{cur={id:a.id,from:Date.now(),read:0,q:0,ans:[],again:[],order:a.q.map(q=>q.o.map((_,i)=>i).sort(()=>Math.random()-.5))};save('-cur',cur);reading()}}}
+
+const art=()=>A.find(a=>a.id===cur.id);
+const clock=(txt,end,fn)=>{const f=()=>{const s=Math.max(0,Math.ceil((end-Date.now())/1000));const c=$('#c');if(c)c.textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;if(!s){clearInterval(tick);fn()}};tick=setInterval(f,250);f()};
+const body=a=>a.b.map(p=>`<p>${esc(p)}</p>`).join('');
+function reading(){const a=art();
+ paint(`<h1>${esc(a.t)}</h1>${pic(a.pic)}`,`<div class="clock"><span>${esc(a.cat)}</span><span>남은 시간 <b id="c"></b></span></div>${body(a)}
+ <div class="box"><p><b>오늘의 ${/^[가-힣]{4}$/.test(a.i.n)&&/\(/.test(a.i.p)?'사자성어':'속담과 표현'}: ${esc(a.i.n)}</b></p><p>${esc(a.i.p)}</p><p>${esc(a.i.m)}</p>${a.i.x.map(x=>`<p>“${esc(x)}”</p>`).join('')}</div>
+ <h2>낱말 풀이</h2><dl class="words">${a.w.map(([w,m,x])=>`<div><dt>${esc(w)}</dt><dd>${esc(m)}<span>“${esc(x)}”</span></dd></div>`).join('')}</dl>
+ <button class="go" id="d">다 읽었어요</button>`);
+ const fin=()=>{cur.read=Math.max(1,Math.min(READ,Math.round((Date.now()-cur.from)/1000)));save('-cur',cur);quiz()};
+ $('#d').onclick=fin;clock('',cur.from+READ*1000,fin)}
+
+function again(){const a=art(),k=cur.q;if(!cur.again[k]){cur.again[k]=Date.now();save('-cur',cur)}
+ paint('',`<div class="clock"><span>다시 읽기</span><span>남은 시간 <b id="c"></b></span></div><h2>${esc(a.t)}</h2>${body(a)}<button class="go" id="b">문제로 돌아가기</button>`);
+ $('#b').onclick=()=>{cur.again[k]=1;save('-cur',cur);quiz()};clock('',cur.again[k]+AGAIN*1000,()=>{cur.again[k]=1;save('-cur',cur);quiz()})}
+
+function quiz(){const a=art(),k=cur.q;if(k>=a.q.length)return title();
+ const q=a.q[k],ord=cur.order[k],got=cur.ans.filter((x,i)=>x===0).length,ans=cur.ans[k];
+ paint('',`<div class="step"><span>${k+1}번 문제 (모두 ${a.q.length}문제)</span><span class="coins" id="cs">${coin().repeat(got)}</span></div><h2>${esc(q.q)}</h2><div class="opts">${ord.map(i=>`<button data-i="${i}">${esc(q.o[i])}</button>`).join('')}</div><div id="fb" role="status"></div>${ans==null&&!cur.again[k]?'<button id="ag">글 다시 읽기 (한 번, 30초)</button>':''}`);
+ const show=(v,fresh)=>{app.querySelectorAll('[data-i]').forEach(b=>{b.disabled=true;if(+b.dataset.i===0)b.className='right';else if(+b.dataset.i===v)b.className='wrong'});if($('#ag'))$('#ag').hidden=true;
+  const ok=v===0,t=(ok?'맞았어요. ':`정답은, ${q.o[0]}. `)+q.e;
+  $('#fb').innerHTML=`<div class="box"><p><b>${ok?'맞았어요!':'이렇게 생각하면 돼요'}</b></p><p>${esc(q.e)}</p>${ok?'':'<button class="mini" id="sp">설명 다시 듣기</button>'}</div><button class="go" id="n">다음</button>`;
+  if(!ok){$('#sp').onclick=()=>say(t);if(fresh)say(t)}else if(fresh)$('#cs').insertAdjacentHTML('beforeend',coin('pop'));
+  $('#n').onclick=()=>{hush();cur.q++;save('-cur',cur);quiz()};if(fresh)$('#fb').scrollIntoView({block:'nearest'})};
+ app.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{cur.ans[k]=+b.dataset.i;save('-cur',cur);show(cur.ans[k],true)});
+ if($('#ag'))$('#ag').onclick=again;if(ans!=null)show(ans,false)}
+
+function title(){paint('','<h2>내가 기자라면 제목을 뭐라고 지을까요?</h2><p>정답은 없어요. 읽은 글을 떠올리며 마음껏 지어 보세요. 아빠가 볼 거예요.</p><form id="f"><label class="note" for="tt">내가 지은 제목</label><input id="tt" maxlength="60" autocomplete="off"><p id="m" role="status"></p><button class="go">다 했어요</button></form>');
+ $('#f').onsubmit=e=>{e.preventDefault();const v=$('#tt').value.trim();if(v.length<3){$('#m').textContent='조금만 더 길게 지어 볼까요?';return}finish(v)}}
+
+function finish(v){const a=art(),score=cur.ans.filter(x=>x===0).length,now=new Date();
+ const r={id:a.id,day:day(now),score};done.push(r);save('-done',done);
+ const q=load('-queue',[]);q.push({kid:C.kid,key:C.kid+a.id,day:r.day,time:now.toTimeString().slice(0,5),title:a.t,set:a.set,read:cur.read,score,wrong:cur.ans.map((x,i)=>x?`${i+1}번: ${a.q[i].o[x]}`:'').filter(Boolean).join(' / '),again:cur.again.filter(Boolean).length,mine:v,left:A.filter(x=>x.set==='b'&&!done.some(d=>d.id===x.id)).length});save('-queue',q);
+ cur=null;save('-cur',null);flush();
+ paint('<h1>수고했어요!</h1>',`<div class="sum">${score?coin('pop').repeat(score):''}<div class="big">${score}</div></div><p>${score===3?'세 문제를 다 맞혔어요!':score?`${C.coin} ${score}개를 모았어요.`:'끝까지 해낸 것도 멋진 일이에요. 다음엔 천천히 읽어 봐요.'}</p><div class="box"><p><b>내가 지은 제목</b></p><p>${esc(v)}</p></div><button class="go" id="h">처음으로</button>`);
+ $('#h').onclick=home}
+
+function start(){if(cur&&!art())cur=null;if(!cur)home();else if(cur.read)quiz();else reading();flush();settings()}
+addEventListener('online',flush);
+load('-in',false)?start():gate();
+}</script>
+</body>
+</html>
